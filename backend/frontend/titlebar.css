@@ -1,0 +1,133 @@
+/* ============ 桌面壳自绘标题栏 + 窗口缩放边 ============ */
+:root { --titlebar-h: 46px; }
+
+.app-titlebar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: var(--titlebar-h);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0 0 14px;
+  background: linear-gradient(180deg, rgba(11, 27, 46, 0.97) 0%, rgba(8, 20, 36, 0.94) 100%);
+  border-bottom: 1px solid rgba(98, 154, 204, 0.2);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(18px);
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+.app-titlebar::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(62, 198, 255, 0.36) 28%, rgba(45, 227, 176, 0.3) 62%, transparent 100%);
+  opacity: 0.55;
+  pointer-events: none;
+}
+.app-titlebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
+  height: 100%;
+}
+.app-titlebar-logo {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  flex: none;
+  object-fit: contain;
+  box-shadow: 0 2px 9px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+.app-titlebar-name {
+  font-size: 13.5px;
+  font-weight: 650;
+  letter-spacing: 0.7px;
+  color: #eaf4ff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+.app-titlebar-sep {
+  width: 1px;
+  height: 14px;
+  background: rgba(98, 154, 204, 0.3);
+  margin: 0 2px;
+  flex: none;
+  pointer-events: none;
+}
+.app-titlebar-sub {
+  font-size: 9.5px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: #7e9ab8;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.app-titlebar-controls {
+  display: flex;
+  align-items: stretch;
+  height: 100%;
+  flex: none;
+}
+html:not(.desktop-shell) .app-titlebar-controls { display: none; }
+.app-win-btn {
+  width: 46px;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: #c2d4e8;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.app-win-btn svg { width: 12px; height: 12px; display: block; }
+.app-win-btn:hover { background: rgba(120, 170, 220, 0.13); color: #fff; }
+.app-win-btn.app-win-close:hover { background: #d93b4a; color: #fff; }
+.app-win-btn:focus-visible { outline: none; box-shadow: inset 0 0 0 2px rgba(62, 198, 255, 0.6); }
+.app-win-btn .ico-restore { display: none; }
+html[data-maximized="1"] .app-win-btn .ico-max { display: none; }
+html[data-maximized="1"] .app-win-btn .ico-restore { display: block; }
+
+/* 窗口缩放边（仅桌面壳显示；最大化时隐藏） */
+.resize-handles { display: none; }
+html.desktop-shell .resize-handles {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  pointer-events: none;
+}
+html.desktop-shell[data-maximized="1"] .resize-handles { display: none; }
+.resize-handle { position: absolute; pointer-events: auto; }
+.rh-n  { top: 0; left: 8px; right: 8px; height: 4px; cursor: n-resize; }
+.rh-s  { bottom: 0; left: 8px; right: 8px; height: 4px; cursor: s-resize; }
+.rh-e  { right: 0; top: 8px; bottom: 8px; width: 4px; cursor: e-resize; }
+.rh-w  { left: 0; top: 8px; bottom: 8px; width: 4px; cursor: w-resize; }
+.rh-ne { top: 0; right: 0; width: 8px; height: 8px; cursor: ne-resize; }
+.rh-nw { top: 0; left: 0; width: 8px; height: 8px; cursor: nw-resize; }
+.rh-sw { bottom: 0; left: 0; width: 8px; height: 8px; cursor: sw-resize; }
+.rh-se {
+  right: 0; bottom: 0; width: 18px; height: 18px; cursor: se-resize;
+  background:
+    linear-gradient(135deg, transparent 0 52%, rgba(150, 178, 205, 0.4) 52% 58%, transparent 58% 68%, rgba(150, 178, 205, 0.32) 68% 74%, transparent 74% 84%, rgba(150, 178, 205, 0.22) 84% 90%, transparent 90%);
+}
+
+/* 自绘标题栏占位（主界面布局） */
+.sidebar { inset: var(--titlebar-h) auto 0 0; }
+.main { padding-top: var(--titlebar-h); }
+.topbar { top: var(--titlebar-h); }
+
+@media (max-width: 760px) {
+  .app-titlebar-sep,
+  .app-titlebar-sub { display: none; }
+  .app-win-btn { width: 40px; }
+}

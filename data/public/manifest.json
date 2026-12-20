@@ -1,0 +1,200 @@
+{
+  "schema": "met-sample-catalog/v0",
+  "downloaded_at": "2026-12-15T17:25:00+08:00",
+  "note": "公开样例数据，仅用于演示/开发。许可与引用要求以各来源页面为准；不默认再分发。",
+  "datasets": [
+    {
+      "dataset_id": "ghcn_daily_CHM00057494",
+      "title": "GHCN-Daily 武汉站日值（CHM00057494）",
+      "kind": "station",
+      "format": "csv",
+      "path": "data/public/ghcn/CHM00057494.csv",
+      "bytes": 3192101,
+      "sha256": "B7E05F124BF1B77A383F2FD4C6945282F1B880233FD13AA7E11F2EFF86F0505C",
+      "source_url": "https://www.ncei.noaa.gov/data/global-historical-climatology-network-daily/access/CHM00057494.csv",
+      "provider": "NOAA NCEI GHCN-Daily",
+      "license_note": "美国联邦政府作品/公开数据；引用 NOAA NCEI GHCN-Daily。使用前以官网条款为准。",
+      "coverage": {
+        "station": "WUHAN, CH",
+        "lat": 30.6,
+        "lon": 114.05,
+        "start": "1951-01-01",
+        "end": "2025-08-24"
+      },
+      "variables": [
+        "PRCP",
+        "SNWD",
+        "TMAX",
+        "TMIN",
+        "TAVG"
+      ],
+      "notes": "GHCN 量纲：PRCP 0.1 mm，TMAX/TMIN/TAVG 0.1 °C；属性列含质量标志。"
+    },
+    {
+      "dataset_id": "ghcn_daily_CHM00058362",
+      "title": "GHCN-Daily 上海宝山站日值（CHM00058362）",
+      "kind": "station",
+      "format": "csv",
+      "path": "data/public/ghcn/CHM00058362.csv",
+      "bytes": 1546571,
+      "sha256": "16D76E952AF8A3FB0564F6DC824E9573F0B5E21FEB789DA1E1EB5BF5AB096FFD",
+      "source_url": "https://www.ncei.noaa.gov/data/global-historical-climatology-network-daily/access/CHM00058362.csv",
+      "provider": "NOAA NCEI GHCN-Daily",
+      "license_note": "同 GHCN-Daily 条款；引用 NOAA NCEI。",
+      "coverage": {
+        "station": "SHANGHAI, CH",
+        "lat": 31.4,
+        "lon": 121.467,
+        "start": "1991-01-01",
+        "end": "2026-12-06"
+      },
+      "variables": [
+        "PRCP",
+        "SNWD",
+        "TMAX",
+        "TMIN",
+        "TAVG"
+      ],
+      "notes": "量纲同 GHCN-Daily。"
+    },
+    {
+      "dataset_id": "ghcn_daily_CHM00058457",
+      "title": "GHCN-Daily 杭州站日值（CHM00058457）",
+      "kind": "station",
+      "format": "csv",
+      "path": "data/public/ghcn/CHM00058457.csv",
+      "bytes": 3371374,
+      "sha256": "D62681EE4ABFC67680CA6F0F35431B00F632A1FCA10601BCB369F3F856C8FCC2",
+      "source_url": "https://www.ncei.noaa.gov/data/global-historical-climatology-network-daily/access/CHM00058457.csv",
+      "provider": "NOAA NCEI GHCN-Daily",
+      "license_note": "同 GHCN-Daily 条款；引用 NOAA NCEI。",
+      "coverage": {
+        "station": "HANGZHOU, CH",
+        "lat": 30.233,
+        "lon": 120.167,
+        "start": "1951-01-01",
+        "end": "2025-08-24"
+      },
+      "variables": [
+        "PRCP",
+        "SNWD",
+        "TMAX",
+        "TMIN",
+        "TAVG"
+      ],
+      "notes": "量纲同 GHCN-Daily。"
+    },
+    {
+      "dataset_id": "openmeteo_wuhan_hourly_2024s",
+      "title": "Open-Meteo 武汉 2024 夏季逐小时气象（JSON）",
+      "kind": "station",
+      "format": "json",
+      "path": "data/public/open-meteo/wuhan_2024-summer.json",
+      "bytes": 85924,
+      "sha256": "54637F2ED1531478A24CBF494EF0FB6643DF3B3671CBA30AAEDC337BB3FFA362",
+      "source_url": "https://archive-api.open-meteo.com/v1/archive?latitude=30.58&longitude=114.30&start_date=2024-06-01&end_date=2024-08-31&hourly=temperature_2m,precipitation,relative_humidity_2m,surface_pressure&timezone=Asia%2FShanghai",
+      "provider": "Open-Meteo Historical Weather API",
+      "license_note": "Open-Meteo 数据基于 ERA5 等再分析/观测源；使用请注明 Open-Meteo 及数据源，条款见 open-meteo.com。",
+      "coverage": {
+        "lat": 30.615112,
+        "lon": 114.27562,
+        "start": "2024-06-01T00:00",
+        "end": "2024-08-31T23:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "variables": [
+        "temperature_2m",
+        "precipitation",
+        "relative_humidity_2m",
+        "surface_pressure"
+      ],
+      "notes": "同一请求的 CSV 版见 open-meteo/wuhan_2024-summer.csv。"
+    },
+    {
+      "dataset_id": "openmeteo_wuhan_hourly_2024s_csv",
+      "title": "Open-Meteo 武汉 2024 夏季逐小时气象（CSV）",
+      "kind": "station",
+      "format": "csv",
+      "path": "data/public/open-meteo/wuhan_2024-summer.csv",
+      "bytes": 81312,
+      "sha256": "19D98870CD47F9E0B00ACE565DEA3DAEC0ED4AA01C9833CD5489C09E4CE9D141",
+      "source_url": "https://archive-api.open-meteo.com/v1/archive?latitude=30.58&longitude=114.30&start_date=2024-06-01&end_date=2024-08-31&hourly=temperature_2m,precipitation,relative_humidity_2m,surface_pressure&timezone=Asia%2FShanghai&format=csv",
+      "provider": "Open-Meteo Historical Weather API",
+      "license_note": "同 Open-Meteo 条款。",
+      "coverage": {
+        "lat": 30.615112,
+        "lon": 114.27562,
+        "start": "2024-06-01",
+        "end": "2024-08-31",
+        "timezone": "Asia/Shanghai"
+      },
+      "variables": [
+        "temperature_2m",
+        "precipitation",
+        "relative_humidity_2m",
+        "surface_pressure"
+      ],
+      "notes": "CSV 版与 JSON 版同源，作为多格式样例。"
+    },
+    {
+      "dataset_id": "ncep_reanalysis_air_sig995_2024",
+      "title": "NCEP/NCAR Reanalysis 日平均地面气温 2024（NetCDF4/HDF5）",
+      "kind": "grid",
+      "format": "netcdf4",
+      "path": "data/public/noaa-psl/air.sig995.2024.nc",
+      "bytes": 7004162,
+      "sha256": "6993808ED41E1FADE98B7A656FE0E3C4A9E36FC5DDDE2FB2DCF1563D229FBC9E",
+      "source_url": "https://downloads.psl.noaa.gov/Datasets/ncep.reanalysis.dailyavgs/surface/air.sig995.2024.nc",
+      "provider": "NOAA PSL / NCEP-NCAR Reanalysis",
+      "license_note": "公开研究数据；引用 Kalnay et al. (1996) 与 NOAA PSL。",
+      "coverage": {
+        "temporal": "daily averages, 2024",
+        "grid": "2.5deg",
+        "variable": "air (surface sigma 0.995)",
+        "units": "degK"
+      },
+      "variables": [
+        "air",
+        "lat",
+        "lon",
+        "time"
+      ],
+      "notes": "文件头为 HDF5 签名，属 NetCDF4/HDF5 容器。"
+    },
+    {
+      "dataset_id": "gfs_0p25_20261214_00z_f024_subset",
+      "title": "GFS 0.25° 2026-12-14 00Z +24h 区域子集（GRIB2）",
+      "kind": "forecast",
+      "format": "grib2",
+      "path": "data/public/noaa-gfs/gfs_20261214_00z_f024_subset.grib2",
+      "bytes": 14700,
+      "sha256": "3FD53C426349EA8E169B71A372FFA7514908DB32FDB0FF0949674895245ABBF8",
+      "source_url": "https://nomads.ncep.noaa.gov/cgi-bin/filter_gfs_0p25.pl?dir=%2Fgfs.20261214%2F00%2Fatmos&file=gfs.t00z.pgrb2.0p25.f024&var_TMP=on&var_UGRD=on&var_VGRD=on&var_APCP=on&var_PRATE=on&lev_2_m_above_ground=on&lev_10_m_above_ground=on&lev_surface=on&subregion=&toplat=35&leftlon=113&rightlon=123&bottomlat=27",
+      "provider": "NOAA NOMADS GFS",
+      "license_note": "NOAA 公开数据；引用 NOAA/NCEP GFS。",
+      "coverage": {
+        "init": "2026-12-14T00:00Z",
+        "lead_hours": 24,
+        "bbox": [
+          113,
+          27,
+          123,
+          35
+        ],
+        "variables": [
+          "TMP",
+          "UGRD",
+          "VGRD",
+          "APCP",
+          "PRATE"
+        ],
+        "levels": [
+          "2m",
+          "10m",
+          "surface"
+        ]
+      },
+      "notes": "服务端区域裁切后的 GRIB2 子集，适合入库/预报样例。"
+    }
+  ]
+}

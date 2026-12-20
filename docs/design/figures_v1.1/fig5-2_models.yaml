@@ -1,0 +1,123 @@
+﻿# 图 5-2 DLinear 与 NLinear 结构对比（并置双分支，统一训练目标）
+figure:
+  id: fig5-2-models
+  venue: generic
+  width: 760
+  font: helvetica
+  type_scale: 1.2
+  pad: 3
+  pad_bottom: 4
+
+layout: col
+gap: 22.4
+
+panels:
+  - id: p_models
+    frame: none
+    pad: 0
+    body:
+      - row:
+          gap: 16
+          align: start
+          body:
+            # -------------------------------------- DLinear
+            - group:
+                id: g_dlinear
+                title: "DLinear（趋势—季节分解）"
+                title_pos: inside-top
+                title_size: 9.0
+                title_bold: true
+                title_italic: false
+                frame: region
+                frame_color: "#8FAADC"
+                fill: blue.pale
+                pad: 16
+                gap: 22
+                body:
+                  - {id: d_in, text: "输入窗口\n$x_{1:L}$", role: input, fill: "#FFFFFF", w: 332, minh: 40}
+                  - {id: d_norm, text: "去均值 / 去方差", role: neutral, fill: "#FFFFFF", w: 332, minh: 36}
+                  - row:
+                      gap: 12
+                      body:
+                        - col:
+                            gap: 10
+                            body:
+                              - {id: d_ma, text: "滑动平均\ntrend = $MA_{k}(x)$", role: encoder, w: 160, minh: 44}
+                              - {id: d_ws, text: "线性层\n$W_s$ · 形状 $(L+1) \\times H$", role: encoder, tint: light, w: 160, minh: 44}
+                        - col:
+                            gap: 10
+                            body:
+                              - {id: d_season, text: "季节项\nseason = x − trend", role: aux, w: 160, minh: 44}
+                              - {id: d_wt, text: "线性层\n$W_t$ · 形状 $(L+1) \\times H$", role: aux, tint: light, w: 160, minh: 44}
+                  - {id: d_out, text: "输出\n趋势项与季节项各自线性映射后相加\n$\\hat{y} = W_s[s;1] + W_t[t;1]$", role: output, w: 332, minh: 50}
+
+            # -------------------------------------- NLinear
+            - group:
+                id: g_nlinear
+                title: "NLinear（差分后线性）"
+                title_pos: inside-top
+                title_size: 9.0
+                title_bold: true
+                title_italic: false
+                frame: region
+                frame_color: "#70AD47"
+                fill: green.pale
+                pad: 16
+                gap: 22
+                body:
+                  - {id: n_in, text: "输入窗口\n$x_{1:L}$", role: input, fill: "#FFFFFF", w: 332, minh: 40}
+                  - {id: n_sub, text: "减去末值\n$\\tilde{x} = x - x_L$", role: encoder, w: 332, minh: 44}
+                  - {id: n_w, text: "线性层\n$W$ · 形状 $(L+1) \\times H$", role: encoder, tint: light, w: 332, minh: 44}
+                  - {id: n_add, text: "加回末值\n$\\hat{y} = W[\\tilde{x};1] + x_L$", role: aux, w: 332, minh: 44}
+                  - {id: n_out, text: "输出\n未来 H 步\n同一窗口逐通道独立；对最近值更稳健", role: output, w: 332, minh: 50}
+
+  # ------------------------------------------------ 共享目标
+  - id: p_obj
+    title: "统一训练目标"
+    title_pos: inside-top
+    title_align: left
+    title_size: 8.5
+    title_bold: true
+    title_italic: false
+    frame: region
+    frame_color: "#BF9000"
+    fill: gold.pale
+    pad: 12
+    padl: 12
+    body:
+      - {id: obj, text: "标准化后 L1Loss($\\hat{y}$, $y$) + Adam；验证集 MAE 选模，早停并回滚至最佳权重", role: temporal, fill: "#FFFFFF", w: 692, minh: 30}
+
+symbols:
+  "x_1:L":  {meaning: "输入窗口（长度 L）", tex: "$x_{1:L}$", defined_in: figure}
+  "L":      {meaning: "输入窗口长度", defined_in: figure}
+  "H":      {meaning: "预测步长", defined_in: figure}
+  "MA_k":   {meaning: "k 点滑动平均", tex: "$MA_{k}$", defined_in: figure}
+  "W_s":    {meaning: "趋势项线性层", tex: "$W_s$", defined_in: figure}
+  "W_t":    {meaning: "季节项线性层", tex: "$W_t$", defined_in: figure}
+  "W":      {meaning: "线性层（权重矩阵）", tex: "$W$", defined_in: figure}
+  "M":      {meaning: "滑动平均算子 MA 的首字母", tex: "$M$", defined_in: figure}
+  "A":      {meaning: "滑动平均算子 MA 的次字母", tex: "$A$", defined_in: figure}
+  "[;]":    {meaning: "向量拼接（分号分隔）", defined_in: figure}
+  "s":      {meaning: "趋势项", tex: "$s$", defined_in: figure}
+  "t":      {meaning: "季节项", tex: "$t$", defined_in: figure}
+  "[s;1]":  {meaning: "趋势项与偏置列的拼接", defined_in: figure}
+  "\u0177": {meaning: "预测值", defined_in: figure}
+  "y":      {meaning: "真实值", tex: "$y$", defined_in: figure}
+  "\\tilde{x}": {meaning: "去均值后的输入", tex: "$\\tilde{x}$", defined_in: figure}
+
+edges:
+  # DLinear
+  - {from: d_in.s, to: d_norm.n, color: blue, lw: box}
+  - {from: d_norm.s, to: d_ma.n, color: blue, lw: box}
+  - {from: d_norm.s, to: d_season.n, color: blue, lw: box, route: bus, bend: 14}
+  - {from: d_ma, to: d_ws, color: blue, lw: box}
+  - {from: d_season, to: d_wt, color: blue, lw: box}
+  - {from: d_ws.s, to: d_out.n, color: blue, lw: box}
+  - {from: d_wt.s, to: d_out.n, color: blue, lw: box, route: bus, bend: 14}
+  # NLinear
+  - {from: n_in, to: n_sub, color: green, lw: box}
+  - {from: n_sub, to: n_w, color: green, lw: box}
+  - {from: n_w, to: n_add, color: green, lw: box}
+  - {from: n_add, to: n_out, color: green, lw: box}
+  # 共同目标
+  - {from: p_models.s, to: p_obj.n, lw: box}

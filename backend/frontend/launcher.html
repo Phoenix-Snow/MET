@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>气象数智协作系统</title>
+  <style>
+    :root {
+      --bg: #07111e;
+      --panel: rgba(12, 30, 51, 0.92);
+      --line: rgba(98, 154, 204, 0.24);
+      --text: #e7f1fb;
+      --muted: #8ba6c1;
+      --accent: #3ec6ff;
+      --accent-2: #2de3b0;
+      --danger: #ff6272;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      display: grid;
+      place-items: center;
+      padding: calc(var(--titlebar-h, 46px) + 24px) 24px 24px;
+      font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(55% 45% at 80% 0%, rgba(62, 198, 255, 0.16), transparent 62%),
+        radial-gradient(45% 40% at 0% 100%, rgba(45, 227, 176, 0.1), transparent 60%),
+        linear-gradient(180deg, #081421 0%, #060f1b 100%);
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(120, 175, 225, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(120, 175, 225, 0.035) 1px, transparent 1px);
+      background-size: 46px 46px;
+      mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9), transparent 78%);
+    }
+    .card {
+      position: relative;
+      width: min(520px, 100%);
+      padding: 36px 34px 32px;
+      text-align: center;
+      border-radius: 22px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(12px);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 2px;
+    }
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 16px rgba(62, 198, 255, 0.8);
+    }
+    .brand strong {
+      color: var(--text);
+      font-size: 15px;
+      letter-spacing: 1px;
+    }
+    .icon {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 18px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 1px solid rgba(62, 198, 255, 0.32);
+      background: rgba(62, 198, 255, 0.08);
+      color: var(--accent);
+    }
+    .icon svg { width: 32px; height: 32px; }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 22px;
+      letter-spacing: 0.5px;
+    }
+    p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+    .opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      max-width: 390px;
+      margin: 18px auto 0;
+      padding: 10px 13px;
+      text-align: left;
+      border: 1px solid rgba(98, 154, 204, 0.22);
+      border-radius: 12px;
+      background: rgba(62, 198, 255, 0.04);
+      cursor: pointer;
+      user-select: none;
+    }
+    .opt input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      margin: 2px 0 0;
+      flex: none;
+      position: relative;
+      border: 1.5px solid rgba(98, 154, 204, 0.72);
+      border-radius: 5px;
+      background: rgba(4, 18, 31, 0.65);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .opt input[type="checkbox"]:checked {
+      border-color: var(--accent);
+      background: rgba(62, 198, 255, 0.92);
+    }
+    .opt input[type="checkbox"]:checked::after {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 1px;
+      width: 4px;
+      height: 9px;
+      border: solid #04121f;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+    .opt input[type="checkbox"]:focus-visible {
+      outline: 2px solid rgba(62, 198, 255, 0.65);
+      outline-offset: 2px;
+    }
+    .opt input[type="checkbox"]:disabled { opacity: 0.5; cursor: default; }
+    .opt-text {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      color: var(--text);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .opt-text small {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.6;
+    }
+    .actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-top: 26px;
+    }
+    button {
+      width: 230px;
+      height: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      border: 1px solid rgba(62, 198, 255, 0.42);
+      border-radius: 13px;
+      background: linear-gradient(135deg, rgba(62, 198, 255, 0.92), rgba(45, 227, 176, 0.88));
+      color: #04121f;
+      font: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 0 12px 30px rgba(45, 195, 220, 0.22);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+    button:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 16px 36px rgba(45, 195, 220, 0.32); }
+    button:active:not(:disabled) { transform: translateY(0); }
+    button:disabled { opacity: 0.7; cursor: default; }
+    button svg { width: 18px; height: 18px; }
+    button.secondary {
+      width: 190px;
+      height: 40px;
+      font-size: 13px;
+      background: rgba(62, 198, 255, 0.06);
+      color: var(--text);
+      border-color: rgba(98, 154, 204, 0.48);
+      box-shadow: none;
+    }
+    button.secondary:hover:not(:disabled) {
+      border-color: rgba(62, 198, 255, 0.72);
+      box-shadow: 0 12px 28px rgba(45, 195, 220, 0.16);
+    }
+    .status-wrap {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .spinner {
+      width: 14px;
+      height: 14px;
+      margin-top: 3px;
+      flex: none;
+      border: 2px solid rgba(139, 166, 193, 0.28);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    .spinner[hidden] { display: none; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .status {
+      min-height: 22px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+      word-break: break-word;
+    }
+    .status.error { color: #ffb3bb; }
+    .status.ok { color: var(--accent-2); }
+    .elapsed {
+      margin-top: 3px;
+      color: rgba(139, 166, 193, 0.78);
+      font-size: 11px;
+      line-height: 1.6;
+    }
+    .elapsed[hidden] { display: none; }
+    .footnote {
+      margin-top: 14px;
+      color: rgba(139, 166, 193, 0.72);
+      font-size: 11px;
+      line-height: 1.7;
+    }
+  </style>
+  <link rel="stylesheet" href="/static/titlebar.css?v=1">
+</head>
+<body>
+  <header class="app-titlebar" id="app-titlebar">
+    <div class="app-titlebar-brand">
+      <img class="app-titlebar-logo" src="/favicon.ico" alt="" draggable="false">
+      <span class="app-titlebar-name">气象数智协作系统</span>
+      <span class="app-titlebar-sep" aria-hidden="true"></span>
+      <span class="app-titlebar-sub">MET · MULTI-AGENT</span>
+    </div>
+    <div class="app-titlebar-controls">
+      <button type="button" class="app-win-btn" data-win="minimize" aria-label="最小化" title="最小化">
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>
+      </button>
+      <button type="button" class="app-win-btn" data-win="maximize" aria-label="最大化" title="最大化">
+        <svg class="ico-max" viewBox="0 0 12 12" aria-hidden="true"><rect x="2.2" y="2.2" width="7.6" height="7.6" rx="1.1" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>
+        <svg class="ico-restore" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="3.4" width="6.6" height="6.6" rx="1" fill="none" stroke="currentColor" stroke-width="1.05"/><path d="M4.2 3.4V2.6A1 1 0 015.2 1.6h4.2a1 1 0 011 1v4.2a1 1 0 01-1 1h-.8" fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round"/></svg>
+      </button>
+      <button type="button" class="app-win-btn app-win-close" data-win="close" aria-label="关闭" title="关闭">
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.4 2.4l7.2 7.2M9.6 2.4L2.4 9.6" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </header>
+  <main class="card" data-launcher-page="1">
+    <div class="brand"><span class="brand-dot"></span><strong>气象数智协作系统</strong><span>MET · MULTI-AGENT</span></div>
+    <div class="icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3v9"></path>
+        <path d="M6.4 6.4a8 8 0 1011.2 0"></path>
+      </svg>
+    </div>
+    <h1>系统已停止</h1>
+    <p>本机服务当前未运行。点击下方按钮启动服务，<br>服务就绪后会自动进入主页。</p>
+    <label class="opt" for="selfcheck-toggle">
+      <input type="checkbox" id="selfcheck-toggle">
+      <span class="opt-text">
+        <strong>启动前运行完整自检（可选）</strong>
+        <small>勾选后先校验并修复系统文件、探测运行环境（约数秒），通过后自动启动；不勾选则直接启动。</small>
+      </span>
+    </label>
+    <div class="actions">
+      <button type="button" id="start-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 5l11 7-11 7z"></path>
+        </svg>
+        <span id="start-label">启动服务</span>
+      </button>
+      <button type="button" id="exit-btn" class="secondary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v9"></path>
+          <path d="M6.4 6.4a8 8 0 1011.2 0"></path>
+        </svg>
+        <span id="exit-label">退出启动器</span>
+      </button>
+    </div>
+    <div class="status-wrap">
+      <span class="spinner" id="spinner" aria-hidden="true" hidden></span>
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+    </div>
+    <div class="elapsed" id="elapsed" hidden></div>
+    <div class="footnote">启动页与主页共用同一端口，不额外占用端口；再次双击 exe 会直接打开当前界面。</div>
+  </main>
+  <script src="/static/titlebar.js?v=1"></script>
+  <script>
+    (function () {
+      'use strict';
+      var startBtn = document.getElementById('start-btn');
+      var startLabel = document.getElementById('start-label');
+      var exitBtn = document.getElementById('exit-btn');
+      var exitLabel = document.getElementById('exit-label');
+      var statusEl = document.getElementById('status');
+      var selfcheckToggle = document.getElementById('selfcheck-toggle');
+      var spinnerEl = document.getElementById('spinner');
+      var elapsedEl = document.getElementById('elapsed');
+      var busy = false;
+      var busyMode = null; // 'check' | 'skip' | 'exit' | null
+      var busyStartedAt = 0;
+      var elapsedTimer = null;
+      var statusTimer = null;
+      // 从主页「退出系统」跳转而来：当前仍由主服务托管静态资源。
+      // 先把启动页画出来并禁用按钮，再异步停服；等真正的启动器接管端口后刷新。
+      var leaving = new URLSearchParams(window.location.search).get('leaving') === '1';
+
+      function setStatus(text, kind) {
+        statusEl.textContent = text || '';
+        statusEl.className = 'status' + (kind ? ' ' + kind : '');
+      }
+
+      function updateElapsed() {
+        if (!busy) {
+          elapsedEl.hidden = true;
+          elapsedEl.textContent = '';
+          return;
+        }
+        var seconds = Math.max(0, Math.floor((Date.now() - busyStartedAt) / 1000));
+        elapsedEl.hidden = false;
+        elapsedEl.textContent = '已用时 ' + seconds + ' 秒' + (busyMode === 'check' ? '（完整自检可能需要数秒）' : '');
+      }
+
+      function setBusy(value) {
+        busy = value;
+        startBtn.disabled = value;
+        exitBtn.disabled = value;
+        if (selfcheckToggle) selfcheckToggle.disabled = value;
+        if (spinnerEl) spinnerEl.hidden = !value;
+        if (value) {
+          if (!busyStartedAt) busyStartedAt = Date.now();
+          if (!elapsedTimer) elapsedTimer = window.setInterval(updateElapsed, 500);
+        } else {
+          busyStartedAt = 0;
+          if (elapsedTimer) { window.clearInterval(elapsedTimer); elapsedTimer = null; }
+        }
+        updateElapsed();
+      }
+
+      function sleep(ms) {
+        return new Promise(function (resolve) { setTimeout(resolve, ms); });
+      }
+
+      // 启动器让出端口后才由主服务接管；轮询同一端口的 /api/health 直到主服务就绪。
+      // 如果启动失败，启动器会重新接管端口并带上 last_error，此时恢复按钮并显示原因。
+      async function pollUntilReady() {
+        var deadline = Date.now() + 120000;
+        var lastStatusCheck = 0;
+        while (Date.now() < deadline) {
+          try {
+            var res = await fetch('/api/health', { cache: 'no-store' });
+            if (res.ok) {
+              var data = {};
+              try { data = await res.json(); } catch (e) { /* ignore */ }
+              if (data && data.service === 'met-multiagent') {
+                setStatus('服务已就绪，正在进入主页…', 'ok');
+                window.location.replace('/?t=' + Date.now());
+                return;
+              }
+            }
+          } catch (e) {
+            /* 端口交接中：启动器已关闭、主服务尚未就绪 */
+          }
+          if (Date.now() - lastStatusCheck > 1200) {
+            lastStatusCheck = Date.now();
+            try {
+              var ls = await fetch('/api/launcher-status', { cache: 'no-store' });
+              if (ls.ok) {
+                var st = {};
+                try { st = await ls.json(); } catch (e2) { /* ignore */ }
+                if (st && st.mode === 'launcher' && !st.starting && !st.start_pending) {
+                  var reason = st.last_error || (st.repair && st.repair.state !== 'ready' ? st.repair.message : '');
+                  setStatus(reason ? ('启动失败：' + reason) : '主服务未在运行，请重新点击启动服务', 'error');
+                  startLabel.textContent = st.repair && st.repair.state === 'degraded' ? '重新自检并修复' : '启动服务';
+                  setBusy(false);
+                  return;
+                }
+              }
+            } catch (e3) { /* 启动器尚未重新接管 */ }
+          }
+          await sleep(450);
+        }
+        setStatus('等待服务就绪超时，请查看 runtime/server.log', 'error');
+        startLabel.textContent = '启动服务';
+        setBusy(false);
+      }
+
+      async function startService() {
+        if (busy) return;
+        var wantSelfcheck = !!(selfcheckToggle && selfcheckToggle.checked);
+        busyMode = wantSelfcheck ? 'check' : 'skip';
+        setBusy(true);
+        startLabel.textContent = wantSelfcheck ? '正在确认自检状态…' : '正在启动服务…';
+        setStatus(wantSelfcheck ? '正在向启动器提交启动请求…' : '未勾选完整自检，正在直接启动本机服务…');
+        try {
+          var payload = { selfcheck: wantSelfcheck };
+          if (wantSelfcheck) {
+            var stateRes = await fetch('/api/launcher-status', { cache: 'no-store' });
+            var stateData = {};
+            try { stateData = await stateRes.json(); } catch (e) { /* ignore */ }
+            payload.certificate = stateData.launch_certificate && stateData.launch_certificate.token ? stateData.launch_certificate.token : null;
+          }
+          var res = await fetch('/api/system/start', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          var data = {};
+          try { data = await res.json(); } catch (e) { /* ignore */ }
+          if (!res.ok || !data.ok) {
+            throw new Error(data.detail || data.message || '服务启动失败');
+          }
+          if (data.queued) {
+            busyMode = 'check';
+            startLabel.textContent = '正在自检并准备启动…';
+            setStatus(data.detail || '正在自检，完成后会自动进入主页。');
+          } else {
+            startLabel.textContent = '正在启动服务…';
+            if (data.accepted === 'certificate') {
+              setStatus('限时启动凭证有效，正在启动本机服务，请稍候…');
+            } else if (data.accepted === 'skipped') {
+              setStatus('已跳过完整自检，正在启动本机服务，请稍候…');
+            } else {
+              setStatus('正在启动本机服务，请稍候…');
+            }
+          }
+        } catch (err) {
+          // 若是网络错误，可能是启动器已经让出端口：继续轮询就绪状态
+          if (err instanceof TypeError) {
+            await pollUntilReady();
+            return;
+          }
+          setStatus('启动失败：' + (err && err.message ? err.message : '未知错误'), 'error');
+          startLabel.textContent = '重试启动';
+          setBusy(false);
+          refreshLauncherState();
+          return;
+        }
+        await pollUntilReady();
+      }
+
+      async function finishExitToLauncher() {
+        // 先让出一次绘制，保证用户先看到启动页和禁用的按钮，再发送停服请求。
+        await sleep(60);
+        var deadline = Date.now() + 45000;
+        var accepted = false;
+        var lastError = '';
+        while (Date.now() < deadline) {
+          if (!accepted) {
+            try {
+              var res = await fetch('/api/system/shutdown', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-Exit-Confirm': '1' },
+                body: '{}',
+                cache: 'no-store'
+              });
+              var data = {};
+              try { data = await res.json(); } catch (e) { /* ignore */ }
+              if (res.ok && data.ok) {
+                accepted = true;
+              } else {
+                lastError = data.detail || data.message || '服务未确认退出';
+                // 明确的权限/确认错误重试没有意义；网络错误和交接中的 5xx 可以重试。
+                if (res.status >= 400 && res.status < 500) break;
+              }
+            } catch (err) {
+              lastError = err && err.message ? err.message : '等待服务退出';
+            }
+          }
+          // 这个标记只会由真正重新接管的启动器页面返回；主服务仍在时返回的是主页。
+          // 若停服请求的响应丢失，这里也能在端口交接完成后自动恢复。
+          try {
+            var probe = await fetch('/?t=' + Date.now(), { cache: 'no-store' });
+            if (probe.ok && (await probe.text()).indexOf('data-launcher-page') !== -1) {
+              window.location.replace('/?t=' + Date.now());
+              return;
+            }
+          } catch (e) { /* 端口交接中，继续等待 */ }
+          await sleep(250);
+        }
+        setStatus('未能返回启动页：' + (lastError || '等待超时') + '，请刷新页面重试。', 'error');
+      }
+
+      async function exitLauncher() {
+        if (busy) return;
+        busyMode = 'exit';
+        setBusy(true);
+        exitLabel.textContent = '正在退出…';
+        try {
+          var res = await fetch('/api/launcher/exit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: '{}'
+          });
+          var data = {};
+          try { data = await res.json(); } catch (e) { /* ignore */ }
+          if (!res.ok || !data.ok) {
+            throw new Error(data.detail || data.message || '退出失败');
+          }
+          setStatus('启动器已退出，可以关闭此页面。', 'ok');
+          startLabel.textContent = '启动服务';
+          exitLabel.textContent = '退出启动器';
+          // 桌面窗口壳：退出启动器的同时关闭窗口；普通浏览器里保留页面提示
+          try {
+            if (window.pywebview && window.pywebview.api && typeof window.pywebview.api.close === 'function') {
+              window.pywebview.api.close();
+            }
+          } catch (e) { /* ignore */ }
+        } catch (err) {
+          setStatus('退出失败：' + (err && err.message ? err.message : '未知错误'), 'error');
+          exitLabel.textContent = '退出启动器';
+          setBusy(false);
+        }
+      }
+
+      if (leaving) {
+        // 与启动过程相同：两个按钮一起禁用；状态显示的是正在退出而不是正在启动。
+        busyMode = 'exit';
+        setBusy(true);
+        startLabel.textContent = '正在停止服务…';
+        setStatus('正在停止本机服务并返回启动页，请稍候…');
+        finishExitToLauncher();
+        return;
+      }
+
+      startBtn.addEventListener('click', startService);
+      exitBtn.addEventListener('click', exitLauncher);
+
+      async function refreshLauncherState() {
+        async function tick() {
+          try {
+            var response = await fetch('/api/launcher-status', { cache: 'no-store' });
+            if (!response.ok) return;
+            var data = await response.json();
+            if (!data || data.mode !== 'launcher') return;
+            if (busy) {
+              if (data.start_pending || busyMode === 'check') {
+                if (data.start_pending) {
+                  setStatus('正在运行完整自检，请稍候；完成后会自动进入主页。');
+                  startLabel.textContent = '正在自检并准备启动…';
+                } else if (data.starting) {
+                  setStatus('自检已通过，正在交接端口并启动本机服务，请稍候…');
+                  startLabel.textContent = '正在启动服务…';
+                }
+              } else if (data.starting) {
+                setStatus(busyMode === 'skip'
+                  ? '已跳过完整自检，正在启动本机服务，请稍候…'
+                  : '正在启动本机服务，请稍候…');
+                startLabel.textContent = '正在启动服务…';
+              }
+              return;
+            }
+            var page = data.page || {};
+            var repair = data.repair || {};
+            var cert = data.launch_certificate || {};
+            if (data.last_error) {
+              setStatus('上次启动失败：' + data.last_error + '｜可直接重试；若需先校验并修复系统文件，请勾选「启动前运行完整自检」。', 'error');
+              startLabel.textContent = repair.state === 'degraded' ? '重新自检并修复' : '重试启动';
+            } else if (page.state === 'degraded') {
+              setStatus(page.message || '启动页自检未通过，请使用启动器修复。', 'error');
+              startLabel.textContent = '重新自检并修复';
+            } else if (repair.state === 'checking') {
+              setStatus(repair.message || '正在运行完整自检（校验并修复系统文件、探测运行环境），请稍候…');
+              startLabel.textContent = '启动服务';
+            } else if (repair.state === 'ready') {
+              if (cert.available && cert.token) {
+                var remaining = Math.max(0, Math.ceil(cert.expires_at - Date.now() / 1000));
+                setStatus('主页与环境自检通过，启动凭证有效：剩余 ' + remaining + ' 秒（倒计时中），当前可直接启动。', 'ok');
+                startLabel.textContent = '启动主页';
+              } else {
+                setStatus('主页自检已通过；启动凭证已失效（超过有效期）。勾选「启动前运行完整自检」后点击会重新自检，否则直接启动。');
+                startLabel.textContent = '启动服务';
+              }
+            } else if (repair.state === 'degraded') {
+              setStatus('主页自检未通过：' + (repair.message || '请使用修复程序。'), 'error');
+              startLabel.textContent = '重新自检并修复';
+            } else if (data.python === null) {
+              setStatus('未检测到可用的 Python 运行环境，请先运行 start.bat 安装依赖。', 'error');
+            } else if (repair.state === 'idle') {
+              setStatus(repair.message || '未执行完整自检（可选）：可直接启动；如需校验并修复系统文件，请勾选「启动前运行完整自检」后再启动。');
+              startLabel.textContent = '启动服务';
+            } else {
+              setStatus('启动页自检通过，可直接启动；需要时可勾选「启动前运行完整自检」后再启动。');
+              startLabel.textContent = '启动服务';
+            }
+          } catch (e) {/* 短暂切换/交接时保留当前提示 */}
+        }
+        await tick();
+        statusTimer = window.setInterval(tick, 500);
+      }
+      refreshLauncherState();
+    })();
+  </script>
+</body>
+</html>

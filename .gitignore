@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Local runtime / data
+runtime/
+backup/
+data/external/
+*.db
+*.sqlite
+*.sqlite3
+*.log
+*.bak
+backend/.env
+scripts/.env
+.env
+*.local.json
+
+# Build / release artifacts
+发布/
+build/
+dist/
+*.exe
+*.msi
+*.spec
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

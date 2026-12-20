@@ -1,0 +1,487 @@
+/* =========================================================
+ * 动态交互折线图（chart.js）样式
+ * 预测页使用深色主题；智能助手白色面板内自动切换浅色配色。
+ * ========================================================= */
+.dchart {
+  --dc-bg: #07182b;
+  --dc-bg-2: #0b2238;
+  --dc-border: rgba(98, 154, 204, 0.28);
+  --dc-border-hover: rgba(62, 198, 255, 0.55);
+  --dc-text: #d7e8f7;
+  --dc-muted: #8fa8bf;
+  --dc-hint: #7f9ab3;
+  --dc-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+  position: relative;
+  border: 1px solid var(--dc-border);
+  border-radius: 14px;
+  background:
+    radial-gradient(120% 80% at 12% 0%, rgba(46, 152, 224, 0.14), transparent 55%),
+    radial-gradient(90% 80% at 100% 100%, rgba(46, 230, 197, 0.08), transparent 55%),
+    linear-gradient(180deg, var(--dc-bg-2), var(--dc-bg));
+  box-shadow: var(--dc-shadow);
+  overflow: visible;
+  cursor: zoom-in;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+.dchart:hover {
+  border-color: var(--dc-border-hover);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(62, 198, 255, 0.1);
+}
+.dchart:focus-visible {
+  border-color: var(--dc-border-hover);
+  box-shadow: 0 0 0 2px rgba(62, 198, 255, 0.35);
+}
+.dchart.dchart-in-modal {
+  cursor: default;
+  border-radius: 12px;
+  box-shadow: none;
+}
+.dchart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px 2px;
+  color: var(--dc-text);
+  font-size: 11.5px;
+}
+.dchart-legend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  color: var(--dc-text);
+}
+.dchart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.dchart-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+  box-shadow: 0 0 10px rgba(46, 230, 197, 0.25);
+}
+.dchart-tools {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  color: var(--dc-muted);
+}
+.dchart-metric {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(125, 211, 252, 0.08);
+  border: 1px solid rgba(125, 211, 252, 0.16);
+  color: var(--dc-text);
+  white-space: nowrap;
+}
+.dchart-hint {
+  color: var(--dc-hint);
+  white-space: nowrap;
+}
+.dchart-expand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1px solid rgba(98, 154, 204, 0.28);
+  color: var(--dc-text);
+  font-size: 14px;
+  line-height: 1;
+  background: rgba(125, 211, 252, 0.06);
+}
+.dchart-plot {
+  position: relative;
+  width: 100%;
+  padding: 0 2px;
+  box-sizing: border-box;
+}
+.dchart-svg {
+  display: block;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: visible;
+}
+.dchart-svg text {
+  font-family: inherit;
+  pointer-events: none;
+}
+.dchart-grid {
+  pointer-events: none;
+}
+.dchart-hover-layer {
+  pointer-events: none;
+}
+.dchart-tip {
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  top: 0;
+  width: max-content;
+  min-width: 196px;
+  max-width: 310px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid rgba(125, 211, 252, 0.32);
+  background: rgba(5, 17, 31, 0.96);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.03);
+  color: #dcefff;
+  font-size: 11.5px;
+  line-height: 1.55;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.12s ease, transform 0.12s ease, visibility 0.12s;
+  will-change: left, top;
+}
+.dchart-tip.is-visible {
+  visibility: visible;
+  opacity: 1;
+  transform: translateY(0);
+}
+.dchart-tip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(125, 211, 252, 0.16);
+  color: #f0f8ff;
+  font-weight: 600;
+}
+.dchart-tip-head em {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(125, 211, 252, 0.12);
+  color: #9fd8ff;
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 500;
+}
+.dchart-tip-main {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 7px;
+}
+.dchart-tip-main i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+.dchart-tip-main span {
+  color: #9fb6cb;
+}
+.dchart-tip-main b {
+  margin-left: auto;
+  color: #7df5dd;
+  font-size: 14px;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+}
+.dchart-tip-axis {
+  display: grid;
+  gap: 3px;
+  color: #9fb6cb;
+}
+.dchart-tip-axis > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.dchart-tip-axis b {
+  color: #d7e8f7;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.dchart-tip-section {
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(125, 211, 252, 0.18);
+}
+.dchart-tip-title {
+  margin-bottom: 3px;
+  color: #7fa4c0;
+  font-size: 10px;
+  letter-spacing: 0.3px;
+}
+.dchart-tip-var {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #a9bfd2;
+}
+.dchart-tip-var b {
+  color: #dcefff;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.dchart-tip-foot {
+  margin-top: 7px;
+  color: #718ea8;
+  font-size: 10px;
+}
+.dchart-empty {
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--dc-muted);
+  font-size: 12px;
+}
+.dchart-fallback img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 13px;
+}
+.dchart-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 190px;
+  padding: 20px;
+  color: var(--dc-muted);
+  font-size: 12px;
+  background: linear-gradient(110deg, rgba(9, 31, 52, 0.55) 20%, rgba(24, 64, 100, 0.55) 40%, rgba(9, 31, 52, 0.55) 60%);
+  background-size: 200% 100%;
+  animation: dchart-shimmer 1.5s linear infinite;
+  border-radius: 13px;
+}
+.dchart-loading span {
+  width: 13px;
+  height: 13px;
+  border: 2px solid rgba(125, 211, 252, 0.25);
+  border-top-color: #2ee6c5;
+  border-radius: 50%;
+  animation: dchart-spin 0.8s linear infinite;
+}
+@keyframes dchart-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+@keyframes dchart-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* 自适应：窄容器隐藏次要文字 */
+@media (max-width: 640px) {
+  .dchart-hint { display: none; }
+  .dchart-head { padding: 8px 10px 0; }
+  .dchart-tools { gap: 6px; }
+}
+
+/* ---------- 放大视图 ---------- */
+.dchart-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 99990;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(2, 8, 18, 0.76);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  animation: dchart-modal-in 0.18s ease;
+}
+.dchart-modal-card {
+  width: min(1460px, 95vw);
+  max-height: 94vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid rgba(98, 154, 204, 0.34);
+  background: linear-gradient(180deg, #0b2238 0%, #061524 100%);
+  box-shadow: 0 34px 90px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.03);
+}
+.dchart-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px 10px;
+  border-bottom: 1px solid rgba(98, 154, 204, 0.16);
+}
+.dchart-modal-title {
+  color: #f2f9ff;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+.dchart-modal-sub {
+  margin-top: 4px;
+  color: #8fa8bf;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.dchart-modal-close {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  border: 1px solid rgba(98, 154, 204, 0.3);
+  background: rgba(125, 211, 252, 0.06);
+  color: #d7e8f7;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.dchart-modal-close:hover {
+  background: rgba(125, 211, 252, 0.16);
+  border-color: rgba(62, 198, 255, 0.55);
+}
+.dchart-modal-body {
+  padding: 12px 20px 14px;
+  overflow: auto;
+}
+.dchart-modal-body .dchart {
+  min-height: 0;
+}
+.dchart-modal-foot {
+  padding: 8px 20px 14px;
+  color: #7893ab;
+  font-size: 11.5px;
+  text-align: center;
+  border-top: 1px solid rgba(98, 154, 204, 0.1);
+}
+body.dchart-modal-open {
+  overflow: hidden;
+}
+@keyframes dchart-modal-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (max-width: 760px) {
+  .dchart-modal { padding: 10px; }
+  .dchart-modal-card { width: 100%; max-height: 96vh; border-radius: 14px; }
+  .dchart-modal-head { padding: 12px 14px 8px; }
+  .dchart-modal-body { padding: 8px 10px 10px; }
+  .dchart-modal-foot { padding: 6px 12px 10px; font-size: 10.5px; }
+}
+
+/* ---------- 智能助手（浅色面板）内的图表适配 ---------- */
+.ma-root .dchart {
+  --dc-bg: #ffffff;
+  --dc-bg-2: #ffffff;
+  --dc-border: #e3e9f2;
+  --dc-border-hover: #b8cdf1;
+  --dc-text: #33465c;
+  --dc-muted: #6d8195;
+  --dc-hint: #8998a9;
+  --dc-shadow: 0 6px 18px rgba(31, 55, 88, 0.06);
+  background:
+    radial-gradient(110% 80% at 10% 0%, rgba(77, 107, 254, 0.05), transparent 55%),
+    linear-gradient(180deg, #ffffff, #fbfdff);
+}
+.ma-root .dchart:hover {
+  box-shadow: 0 10px 26px rgba(31, 55, 88, 0.1), 0 0 0 1px rgba(77, 107, 254, 0.08);
+}
+.ma-root .dchart-legend {
+  color: #3c5268;
+}
+.ma-root .dchart-tools {
+  color: #6d8195;
+}
+.ma-root .dchart-metric {
+  background: rgba(77, 107, 254, 0.06);
+  border-color: rgba(77, 107, 254, 0.14);
+  color: #3a5170;
+}
+.ma-root .dchart-expand {
+  border-color: #d7e1ee;
+  background: #f5f8fc;
+  color: #3a5170;
+}
+.ma-root .dchart svg text {
+  fill: #73879b !important;
+}
+.ma-root .dchart svg .dchart-axis-title {
+  fill: #8092a5 !important;
+}
+.ma-root .dchart .dchart-grid {
+  stroke: rgba(23, 42, 68, 0.08) !important;
+}
+.ma-root .dchart .dchart-grid-v {
+  stroke: rgba(23, 42, 68, 0.055) !important;
+}
+.ma-root .dchart .dchart-window-band {
+  fill: rgba(245, 158, 11, 0.07) !important;
+}
+.ma-root .dchart .dchart-window-line {
+  stroke: rgba(217, 119, 6, 0.55) !important;
+}
+.ma-root .dchart .dchart-window-label {
+  fill: #b26c08 !important;
+}
+.ma-root .dchart .dchart-hist-line {
+  stroke: #1ea7e1 !important;
+}
+.ma-root .dchart .dchart-fc-line {
+  stroke: #0eab9a !important;
+}
+.ma-root .dchart .dchart-hist-area {
+  fill: rgba(30, 167, 225, 0.13) !important;
+}
+.ma-root .dchart .dchart-fc-area {
+  fill: rgba(14, 171, 154, 0.13) !important;
+}
+.ma-root .dchart .dchart-hover-layer line {
+  stroke: rgba(23, 42, 68, 0.32) !important;
+}
+.ma-root .dchart .dchart-hover-layer circle[stroke="#071828"] {
+  stroke: #ffffff !important;
+}
+.ma-root .dchart .dchart-empty,
+.ma-root .dchart .dchart-loading {
+  color: #6d8195;
+  background: #f7fafd;
+}
+.ma-root .dchart .dchart-tip {
+  border-color: rgba(77, 107, 254, 0.24);
+  box-shadow: 0 14px 34px rgba(31, 55, 88, 0.2);
+}
+.ma-forecast-chart {
+  background: transparent;
+}
+.ma-forecast-chart .dchart-head {
+  padding: 8px 10px 0;
+}
+.ma-forecast-chart .dchart-hint {
+  display: none;
+}
+.ma-forecast-chart .dchart-legend {
+  font-size: 10.5px;
+  gap: 9px;
+}
+.ma-forecast-chart .dchart-metric {
+  font-size: 10.5px;
+}
+
+/* 预测页容器：去掉旧白底，与动态图统一 */
+.pred-chart {
+  background: transparent !important;
+  border: 0 !important;
+  overflow: visible !important;
+  border-radius: 14px;
+}
+.pred-chart .dchart {
+  width: 100%;
+}

@@ -1,0 +1,123 @@
+# 图 4-2 六角色分析流水线与共享黑板
+figure:
+  id: fig4-2-pipeline
+  venue: generic
+  width: 760
+  font: helvetica
+  type_scale: 1.18
+  pad: 3
+  pad_top: 22
+  pad_bottom: 5
+
+layout: col
+gap: 20
+
+panels:
+  # ------------------------------------------------ 请求进入与任务登记
+  - id: p_req
+    title: "① 请求进入与任务登记"
+    title_pos: inside-top
+    title_align: left
+    title_size: 8.5
+    title_bold: true
+    title_italic: false
+    frame: region
+    frame_color: "#8FAADC"
+    fill: blue.pale
+    pad: 10
+    padl: 12
+    body:
+      - row:
+          gap: 9
+          body:
+            - {id: q, text: "自然语言问题\n地点 / 变量 / 时段 / 事件", role: input, w: 168, minh: 46}
+            - {id: parse, text: "解析与方案\n选数 · 选字段 · 选时段\n不匹配时明确拒绝", role: encoder, w: 168, minh: 46}
+            - {id: register, text: "任务登记\ntask\_id · 计划快照\n后台线程执行", role: attention, w: 168, minh: 46}
+            - {id: frontend, text: "前端 SSE / 轮询\n展示进度与阶段", role: output, w: 168, minh: 46}
+
+  # ------------------------------------------------ 六角色分析流水线
+  - id: p_roles
+    title: "② 六角色分析流水线 · 每一步写入共享黑板"
+    title_pos: inside-top
+    title_align: left
+    title_size: 8.5
+    title_bold: true
+    title_italic: false
+    frame: region
+    frame_color: "#A6A6A6"
+    fill: "#FAFAFA"
+    pad: 10
+    padl: 12
+    body:
+      - row:
+          gap: 8
+          body:
+            - {id: r1, text: "01 指挥调度\n拆解任务\n生成计划", role: encoder, badge: "3%", w: 110, minh: 68}
+            - {id: r2, text: "02 数据管家\n选数与字段\n质量巡检", role: encoder, badge: "12%", w: 110, minh: 68}
+            - {id: r3, text: "03 气象分析\n确定性统计\n过程识别", role: core, badge: "35%", w: 110, minh: 68}
+            - {id: r4, text: "04 图表\n逐日曲线\n月尺度图", role: encoder, badge: "58%", w: 110, minh: 68}
+            - {id: r5, text: "05 报告\n整合证据链\nMarkdown", role: encoder, badge: "78%", w: 110, minh: 68}
+            - {id: r6, text: "06 审校\n独立复核 · 不替算\n失败不自动重试", role: loss, badge: "92%", w: 110, minh: 68}
+
+  # ------------------------------------------------ 共享黑板
+  - id: p_board
+    title: "③ 共享黑板 · 可追溯（runtime/artifacts/<task\_id>/ + runtime/meta.sqlite）"
+    title_pos: inside-top
+    title_align: left
+    title_size: 8.5
+    title_bold: true
+    title_italic: false
+    frame: region
+    frame_color: orange.deep
+    fill: orange.pale
+    pad: 10
+    padl: 12
+    body:
+      - row:
+          gap: 9
+          body:
+            - {id: b_state, text: "任务与状态\npending → running\ncompleted / failed", role: neutral, fill: "#FFFFFF", w: 168, minh: 60}
+            - {id: b_step, text: "步骤与进度\n六角色各自写入\n输入 · 输出 · 时间", role: neutral, fill: "#FFFFFF", w: 168, minh: 60}
+            - {id: b_art, text: "产物登记\ndata.json · chart.png\nreport.md · SHA-256", role: neutral, fill: "#FFFFFF", w: 168, minh: 60}
+            - {id: b_ev, text: "事件与证据链\n每一步可回溯\n审校结果单独落盘", role: neutral, fill: "#FFFFFF", w: 168, minh: 60}
+
+  # ------------------------------------------------ 输出
+  - id: p_out
+    title: "④ 输出与交付"
+    title_pos: inside-top
+    title_align: left
+    title_size: 8.5
+    title_bold: true
+    title_italic: false
+    frame: region
+    frame_color: "#70AD47"
+    fill: green.pale
+    pad: 10
+    padl: 12
+    body:
+      - {id: out, text: "报告 Markdown · 图表 PNG · 数据 JSON · 审校结论 · 可追溯证据链", role: output, w: 700, minh: 34}
+
+edges:
+  # 请求链
+  - {from: q, to: parse, color: blue, lw: box}
+  - {from: parse, to: register, color: blue, lw: box}
+  - {from: register, to: frontend, color: blue, lw: box}
+  # 阶段流
+  - {from: p_req.s, to: p_roles.n, color: blue, lw: flow}
+  - {from: p_roles.s, to: p_board.n, color: orange.deep, lw: flow}
+  - {from: p_board.s, to: p_out.n, color: blue, lw: flow}
+  # 六角色链
+  - {from: r1, to: r2, color: blue, lw: box}
+  - {from: r2, to: r3, color: blue, lw: box}
+  - {from: r3, to: r4, color: blue, lw: box}
+  - {from: r4, to: r5, color: blue, lw: box}
+  - {from: r5, to: r6, color: blue, lw: box}
+  # 进度事件回流
+  - {from: p_roles.e, to: frontend.s, color: blue, lw: box, dash: true, route: vh}
+
+legend:
+  at: [522, 3]
+  dir: row
+  items:
+    - {text: "请求 / 交付链路", color: blue, kind: arrow}
+    - {text: "进度事件（SSE）", color: blue, kind: dashed}

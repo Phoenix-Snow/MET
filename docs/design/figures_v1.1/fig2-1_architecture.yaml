@@ -1,0 +1,120 @@
+# 图 2-1 系统总体架构（四层）
+# 重新绘制：强调分层与核心编排链；蓝 = 界面/接口，橙 = 核心编排与计算，箭头 = 请求下发 / 结果回流
+figure:
+  id: fig2-1-architecture
+  venue: generic
+  width: 760
+  font: helvetica
+  type_scale: 1.22
+  pad: 3
+  pad_top: 12
+  pad_bottom: 4
+
+layout: col
+gap: 25
+
+panels:
+  # ------------------------------------------------ 交互层
+  - id: p_ui
+    title: "交互层 · 7 个页面入口"
+    title_pos: inside-top
+    title_align: left
+    title_size: 8.5
+    title_bold: true
+    title_italic: false
+    frame: region
+    frame_color: "#8FAADC"
+    fill: blue.pale
+    pad: 14
+    padl: 12
+    body:
+      - row:
+          gap: 5
+          body:
+            - {id: ui_overview, text: "总览", role: aux, fill: "#FFFFFF", w: 96, minh: 34}
+            - {id: ui_catalog,  text: "数据目录", role: aux, fill: "#FFFFFF", w: 96, minh: 34}
+            - {id: ui_analysis, text: "分析工作台", role: aux, fill: "#FFFFFF", w: 96, minh: 34}
+            - {id: ui_forecast, text: "未来预测", role: aux, fill: "#FFFFFF", w: 96, minh: 34}
+            - {id: ui_privacy,  text: "本地与隐私", role: aux, fill: "#FFFFFF", w: 96, minh: 34}
+            - {id: ui_kb,       text: "知识库", role: aux, fill: "#FFFFFF", w: 96, minh: 34}
+            - {id: ui_assistant, text: "悬浮助手", role: aux, fill: "#FFFFFF", w: 96, minh: 34}
+
+  # ------------------------------------------------ 服务与编排层
+  - id: p_svc
+    title: "服务与编排层 · 请求调度与状态管理"
+    title_pos: inside-top
+    title_align: left
+    title_size: 8.5
+    title_bold: true
+    title_italic: false
+    frame: region
+    frame_color: "#70AD47"
+    fill: green.pale
+    pad: 14
+    padl: 12
+    body:
+      - row:
+          gap: 9
+          body:
+            - {id: svc_api, text: "REST / SSE API\n17 组业务路由\n统一 JSON 契约", role: encoder, w: 168, minh: 58}
+            - {id: svc_task, text: "任务编排与状态机\n线程池 · 步骤/产物/事件\n0→100% · 失败即停", role: encoder, w: 168, minh: 58}
+            - {id: svc_pipe, text: "六角色分析流水线\n调度 · 数据 · 分析\n图表 · 报告 · 审校", role: core, w: 168, minh: 58}
+            - {id: svc_fore, text: "预测编排\n方案确认 · 训练/复用\n推理 · 纠错 · 审校", role: core, w: 168, minh: 58}
+
+  # ------------------------------------------------ 领域能力层
+  - id: p_dom
+    title: "领域能力层 · 可替换的业务能力模块"
+    title_pos: inside-top
+    title_align: left
+    title_size: 8.5
+    title_bold: true
+    title_italic: false
+    frame: region
+    frame_color: "#9DC3E6"
+    fill: "#F4F1FA"
+    pad: 14
+    padl: 12
+    body:
+      - row:
+          gap: 5
+          body:
+            - {id: dom_govern, text: "数据治理\n质量评分\n问题单", role: neutral, fill: "#FFFFFF", w: 96, minh: 56}
+            - {id: dom_analysis, text: "分析引擎\n选数 · 聚合\n阈值诊断", role: neutral, fill: "#FFFFFF", w: 96, minh: 56}
+            - {id: dom_forecast, text: "预测引擎\nDLinear / NLinear\n类比外推", role: neutral, fill: "#FFFFFF", w: 96, minh: 56}
+            - {id: dom_kb, text: "知识检索\n分块 · TF-IDF\n抽取式", role: neutral, fill: "#FFFFFF", w: 96, minh: 56}
+            - {id: dom_llm, text: "本地 LLM 路由\n本地优先\n云端可选", role: neutral, fill: "#FFFFFF", w: 96, minh: 56}
+            - {id: dom_privacy, text: "隐私守卫\nallow / mask / deny", role: memory, w: 96, minh: 56}
+            - {id: dom_gpu, text: "GPU 仲裁\n租约 · 评分\n轮次规划", role: temporal, w: 96, minh: 56}
+
+  # ------------------------------------------------ 数据与基础设施层
+  - id: p_infra
+    title: "数据与基础设施层 · 数据资产、运行状态与模型服务"
+    title_pos: inside-top
+    title_align: left
+    title_size: 8.5
+    title_bold: true
+    title_italic: false
+    frame: region
+    frame_color: "#A6A6A6"
+    fill: grey.pale
+    pad: 14
+    padl: 12
+    body:
+      - row:
+          gap: 9
+          body:
+            - {id: infra_data, text: "数据资产\ndata/public · runtime/uploads\nCSV/Excel/Parquet · NetCDF/GRB/HDF5", role: input, w: 227, minh: 60}
+            - {id: infra_runtime, text: "目录与运行数据\nruntime/meta.sqlite\nartifacts · reports · predictions", role: input, w: 227, minh: 60}
+            - {id: infra_model, text: "推理与外部服务\n本地 LLM（OpenAI 兼容）\n可选云端 · GPU/CPU 探测", role: input, w: 227, minh: 60}
+
+edges:
+  # 层间请求 / 结果回流
+  - {from: p_ui.s,  to: p_svc.n, color: blue, lw: flow, arrow: both}
+  - {from: p_svc.s, to: p_dom.n, color: blue, lw: flow, arrow: both}
+  - {from: p_dom.s, to: p_infra.n, color: blue, lw: flow, arrow: both}
+
+legend:
+  at: [552, 3]
+  dir: row
+  items:
+    - {text: "请求下发 / 结果回流", color: blue, kind: arrow, arrow: both}

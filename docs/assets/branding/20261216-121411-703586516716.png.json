@@ -1,0 +1,524 @@
+{
+  "plugin": "dsh-image-generation",
+  "mode": "workflow",
+  "engine": {
+    "id": "comfyui-local",
+    "name": "ComfyUI（本地）",
+    "adapter": "comfyui",
+    "version": "v0.48.0"
+  },
+  "model": {
+    "id": "z-image-turbo-int8",
+    "name": "Z-Image Turbo INT8",
+    "family": "z-image",
+    "files": {
+      "unet": "split_files/diffusion_models/z_image_turbo_int8_convrot.safetensors",
+      "clip": "split_files/text_encoders/qwen_3_4b_fp8_mixed.safetensors",
+      "vae": "split_files/vae/ae.safetensors"
+    }
+  },
+  "workflow": {
+    "id": "workflow-mxivb1cb",
+    "name": "Z-Image Turbo 默认 T2I",
+    "task": "t2i",
+    "ir": {
+      "schema": "dsh-workflow-ir/1",
+      "task": "t2i",
+      "family": "z-image",
+      "name": "Z-Image Turbo INT8 文生图",
+      "params": {
+        "prompt": "",
+        "negative_prompt": "",
+        "width": 1024,
+        "height": 1024,
+        "steps": 8,
+        "cfg": 1,
+        "sampler": "res_multistep",
+        "scheduler": "simple",
+        "seed": 0,
+        "denoise": 1,
+        "batch": 1,
+        "prefix": "dsh-image"
+      },
+      "nodes": [
+        {
+          "id": "unet",
+          "op": "model.load",
+          "role": "unet",
+          "file": "$model.files.unet"
+        },
+        {
+          "id": "clip",
+          "op": "model.load",
+          "role": "clip",
+          "file": "$model.files.clip"
+        },
+        {
+          "id": "vae",
+          "op": "model.load",
+          "role": "vae",
+          "file": "$model.files.vae"
+        },
+        {
+          "id": "encode",
+          "op": "text.encode",
+          "clip": "clip",
+          "positive": "$prompt"
+        },
+        {
+          "id": "negative",
+          "op": "conditioning.zero_out",
+          "conditioning": "encode"
+        },
+        {
+          "id": "sampling",
+          "op": "model.sampling",
+          "model": "unet"
+        },
+        {
+          "id": "latent",
+          "op": "latent.empty",
+          "width": "$width",
+          "height": "$height",
+          "batch": "$batch"
+        },
+        {
+          "id": "sample",
+          "op": "sample",
+          "model": "sampling",
+          "positive": "encode",
+          "negative": "negative",
+          "latent": "latent",
+          "steps": "$steps",
+          "cfg": "$cfg",
+          "sampler": "$sampler",
+          "scheduler": "$scheduler",
+          "seed": "$seed",
+          "denoise": "$denoise"
+        },
+        {
+          "id": "decode",
+          "op": "vae.decode",
+          "samples": "sample",
+          "vae": "vae"
+        },
+        {
+          "id": "save",
+          "op": "save",
+          "images": "decode",
+          "prefix": "$prefix",
+          "format": "png"
+        }
+      ]
+    },
+    "source": "session"
+  },
+  "prompt": "极简扁平矢量图标，正方形深青蓝圆角底，草金色线条，孙悟空机甲（猴脸+金箍+肩甲，正面半身）踩在一朵祥云上，极简线条，2-3笔画出祥云，适合16x16小图标，无文字，无细节纹理，居中构图",
+  "negative_prompt": "",
+  "params": {
+    "prompt": "极简扁平矢量图标，正方形深青蓝圆角底，草金色线条，孙悟空机甲（猴脸+金箍+肩甲，正面半身）踩在一朵祥云上，极简线条，2-3笔画出祥云，适合16x16小图标，无文字，无细节纹理，居中构图",
+    "negative_prompt": "",
+    "width": 512,
+    "height": 512,
+    "steps": 25,
+    "cfg": 1,
+    "sampler": "res_multistep",
+    "scheduler": "simple",
+    "seed": 703586516716,
+    "denoise": 1,
+    "batch": 1,
+    "prefix": "ks-20261216-121411",
+    "timeoutMs": 900000,
+    "transparent": false
+  },
+  "promptId": "11b109c9-fbf2-42db-8511-7359f54b3113",
+  "workflowNative": {
+    "unet": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "z_image_turbo_int8_convrot.safetensors",
+        "weight_dtype": "default"
+      },
+      "_meta": {
+        "title": "Z-Image unet"
+      }
+    },
+    "clip": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "qwen_3_4b_fp8_mixed.safetensors",
+        "type": "lumina2",
+        "device": "default"
+      },
+      "_meta": {
+        "title": "Z-Image clip"
+      }
+    },
+    "vae": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "ae.safetensors"
+      },
+      "_meta": {
+        "title": "Z-Image vae"
+      }
+    },
+    "encode": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "clip": [
+          "clip",
+          0
+        ],
+        "text": "极简扁平矢量图标，正方形深青蓝圆角底，草金色线条，孙悟空机甲（猴脸+金箍+肩甲，正面半身）踩在一朵祥云上，极简线条，2-3笔画出祥云，适合16x16小图标，无文字，无细节纹理，居中构图"
+      },
+      "_meta": {
+        "title": "正向提示词"
+      }
+    },
+    "negative": {
+      "class_type": "ConditioningZeroOut",
+      "inputs": {
+        "conditioning": [
+          "encode",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "负向条件置零"
+      }
+    },
+    "sampling": {
+      "class_type": "ModelSamplingAuraFlow",
+      "inputs": {
+        "model": [
+          "unet",
+          0
+        ],
+        "shift": 3
+      },
+      "_meta": {
+        "title": "采样偏移"
+      }
+    },
+    "latent": {
+      "class_type": "EmptySD3LatentImage",
+      "inputs": {
+        "width": 512,
+        "height": 512,
+        "batch_size": 1
+      },
+      "_meta": {
+        "title": "空潜空间"
+      }
+    },
+    "sample": {
+      "class_type": "KSampler",
+      "inputs": {
+        "seed": 703586516716,
+        "steps": 25,
+        "cfg": 1,
+        "sampler_name": "res_multistep",
+        "scheduler": "simple",
+        "denoise": 1,
+        "model": [
+          "sampling",
+          0
+        ],
+        "positive": [
+          "encode",
+          0
+        ],
+        "negative": [
+          "negative",
+          0
+        ],
+        "latent_image": [
+          "latent",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "采样"
+      }
+    },
+    "decode": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": [
+          "sample",
+          0
+        ],
+        "vae": [
+          "vae",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "VAE 解码"
+      }
+    },
+    "save": {
+      "class_type": "PreviewImage",
+      "inputs": {
+        "images": [
+          "decode",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "预览并取回"
+      }
+    }
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "compiled": {
+      "workflow": {
+        "unet": {
+          "class_type": "UNETLoader",
+          "inputs": {
+            "unet_name": "z_image_turbo_int8_convrot.safetensors",
+            "weight_dtype": "default"
+          },
+          "_meta": {
+            "title": "Z-Image unet"
+          }
+        },
+        "clip": {
+          "class_type": "CLIPLoader",
+          "inputs": {
+            "clip_name": "qwen_3_4b_fp8_mixed.safetensors",
+            "type": "lumina2",
+            "device": "default"
+          },
+          "_meta": {
+            "title": "Z-Image clip"
+          }
+        },
+        "vae": {
+          "class_type": "VAELoader",
+          "inputs": {
+            "vae_name": "ae.safetensors"
+          },
+          "_meta": {
+            "title": "Z-Image vae"
+          }
+        },
+        "encode": {
+          "class_type": "CLIPTextEncode",
+          "inputs": {
+            "clip": [
+              "clip",
+              0
+            ],
+            "text": "极简扁平矢量图标，正方形深青蓝圆角底，草金色线条，孙悟空机甲（猴脸+金箍+肩甲，正面半身）踩在一朵祥云上，极简线条，2-3笔画出祥云，适合16x16小图标，无文字，无细节纹理，居中构图"
+          },
+          "_meta": {
+            "title": "正向提示词"
+          }
+        },
+        "negative": {
+          "class_type": "ConditioningZeroOut",
+          "inputs": {
+            "conditioning": [
+              "encode",
+              0
+            ]
+          },
+          "_meta": {
+            "title": "负向条件置零"
+          }
+        },
+        "sampling": {
+          "class_type": "ModelSamplingAuraFlow",
+          "inputs": {
+            "model": [
+              "unet",
+              0
+            ],
+            "shift": 3
+          },
+          "_meta": {
+            "title": "采样偏移"
+          }
+        },
+        "latent": {
+          "class_type": "EmptySD3LatentImage",
+          "inputs": {
+            "width": 512,
+            "height": 512,
+            "batch_size": 1
+          },
+          "_meta": {
+            "title": "空潜空间"
+          }
+        },
+        "sample": {
+          "class_type": "KSampler",
+          "inputs": {
+            "seed": 703586516716,
+            "steps": 25,
+            "cfg": 1,
+            "sampler_name": "res_multistep",
+            "scheduler": "simple",
+            "denoise": 1,
+            "model": [
+              "sampling",
+              0
+            ],
+            "positive": [
+              "encode",
+              0
+            ],
+            "negative": [
+              "negative",
+              0
+            ],
+            "latent_image": [
+              "latent",
+              0
+            ]
+          },
+          "_meta": {
+            "title": "采样"
+          }
+        },
+        "decode": {
+          "class_type": "VAEDecode",
+          "inputs": {
+            "samples": [
+              "sample",
+              0
+            ],
+            "vae": [
+              "vae",
+              0
+            ]
+          },
+          "_meta": {
+            "title": "VAE 解码"
+          }
+        },
+        "save": {
+          "class_type": "PreviewImage",
+          "inputs": {
+            "images": [
+              "decode",
+              0
+            ]
+          },
+          "_meta": {
+            "title": "预览并取回"
+          }
+        }
+      },
+      "outputNodeId": "save",
+      "outputClass": "PreviewImage",
+      "resolvedModels": {
+        "unet": "z_image_turbo_int8_convrot.safetensors",
+        "clip": "qwen_3_4b_fp8_mixed.safetensors",
+        "vae": "ae.safetensors"
+      },
+      "profile": "z-image",
+      "params": {
+        "prompt": "极简扁平矢量图标，正方形深青蓝圆角底，草金色线条，孙悟空机甲（猴脸+金箍+肩甲，正面半身）踩在一朵祥云上，极简线条，2-3笔画出祥云，适合16x16小图标，无文字，无细节纹理，居中构图",
+        "negative_prompt": "",
+        "width": 512,
+        "height": 512,
+        "steps": 25,
+        "cfg": 1,
+        "sampler": "res_multistep",
+        "scheduler": "simple",
+        "seed": 703586516716,
+        "denoise": 1,
+        "batch": 1,
+        "prefix": "ks-20261216-121411",
+        "timeoutMs": 900000,
+        "transparent": false
+      },
+      "nativeIds": {
+        "unet": "unet",
+        "clip": "clip",
+        "vae": "vae",
+        "encode": "encode",
+        "negative": "negative",
+        "sampling": "sampling",
+        "latent": "latent",
+        "sample": "sample",
+        "decode": "decode",
+        "save": "save"
+      },
+      "classTypes": [
+        "UNETLoader",
+        "CLIPLoader",
+        "VAELoader",
+        "CLIPTextEncode",
+        "ConditioningZeroOut",
+        "ModelSamplingAuraFlow",
+        "EmptySD3LatentImage",
+        "KSampler",
+        "VAEDecode",
+        "PreviewImage"
+      ],
+      "nodeCount": 10
+    },
+    "stats": {
+      "nodeCount": 10,
+      "classTypes": [
+        "UNETLoader",
+        "CLIPLoader",
+        "VAELoader",
+        "CLIPTextEncode",
+        "ConditioningZeroOut",
+        "ModelSamplingAuraFlow",
+        "EmptySD3LatentImage",
+        "KSampler",
+        "VAEDecode",
+        "PreviewImage"
+      ]
+    }
+  },
+  "gate": {
+    "passed": true,
+    "checks": [
+      {
+        "name": "png_header",
+        "ok": true,
+        "detail": "512x512"
+      },
+      {
+        "name": "file_size",
+        "ok": true,
+        "detail": "254480 bytes"
+      },
+      {
+        "name": "width_match",
+        "ok": true,
+        "detail": "512 vs 512"
+      },
+      {
+        "name": "height_match",
+        "ok": true,
+        "detail": "512 vs 512"
+      }
+    ],
+    "info": {
+      "ok": true,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 2,
+      "alpha": false,
+      "bytes": 254480
+    },
+    "size": 254480
+  },
+  "durationMs": 20478,
+  "server": {
+    "baseUrl": "http://127.0.0.1:8188",
+    "startedByUs": true
+  }
+}

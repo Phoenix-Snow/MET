@@ -1,0 +1,195 @@
+{
+  "schema": "met-sample-catalog/v0",
+  "synthetic_demo": {
+    "directory": "data/public/synthetic-demo",
+    "generator": "scripts/generate_synthetic_samples.py",
+    "notice": "以下合成样例由固定随机种子离线生成，不是真实观测或预报，仅用于功能测试。质量规则压力测试样例故意包含脏数据。"
+  },
+  "datasets": [
+    {
+      "dataset_id": "synthetic_chengdu_hourly_2024",
+      "title": "合成样例｜成都 2024 全年逐小时多要素气象（9 个数值特征）",
+      "kind": "synthetic-timeseries",
+      "format": "csv",
+      "coverage": {
+        "timezone": "Asia/Shanghai",
+        "start": "2024-01-01T00:00",
+        "end": "2024-12-31T23:00",
+        "interval": "1h"
+      },
+      "notes": "非真实观测。四季与日变化平滑合成；含少量随机缺测（<1%），适合测试多特征趋势切换、描述统计与跨年/月尺度分析。",
+      "variables": [
+        "temperature_2m",
+        "dew_point_2m",
+        "relative_humidity_2m",
+        "surface_pressure",
+        "wind_speed_10m",
+        "wind_direction_10deg",
+        "precipitation",
+        "cloud_cover",
+        "shortwave_radiation"
+      ],
+      "path": "data/public/synthetic-demo/chengdu_2024_hourly_weather.csv",
+      "bytes": 586088,
+      "sha256": "E81EA9A9095A19128607134C2DA0FAFA5019B2DDEBEB1385222FC5643B94D456",
+      "source_url": "",
+      "provider": "气象数智协作系统 · 离线合成样例",
+      "license_note": "本项目原创合成数据（CC0-1.0，仅供功能测试）",
+      "synthetic": true
+    },
+    {
+      "dataset_id": "synthetic_harbin_daily_2023",
+      "title": "合成样例｜哈尔滨 2023 逐日气象（季节缺测与物候边界）",
+      "kind": "synthetic-station",
+      "format": "csv",
+      "coverage": {
+        "station": "SYNTH-HARBIN",
+        "timezone": "Asia/Shanghai",
+        "start": "2023-01-01",
+        "end": "2023-12-31",
+        "interval": "1d"
+      },
+      "notes": "非真实观测。温带季风气候的合成日序列；积雪深度只在有稳定积雪的冷季给出、暖季缺测（>20%），用于测试缺失率分级与物理一致性。",
+      "variables": [
+        "tmax_c",
+        "tmin_c",
+        "tavg_c",
+        "prcp_mm",
+        "snwd_mm",
+        "relative_humidity",
+        "wind_speed_10m",
+        "surface_pressure",
+        "sunshine_hours"
+      ],
+      "path": "data/public/synthetic-demo/harbin_2023_daily_weather.csv",
+      "bytes": 21423,
+      "sha256": "2AB6CDF81500C089D533FF4D1411AF88653710409D1770B519798ACEC80416AB",
+      "source_url": "",
+      "provider": "气象数智协作系统 · 离线合成样例",
+      "license_note": "本项目原创合成数据（CC0-1.0，仅供功能测试）",
+      "synthetic": true
+    },
+    {
+      "dataset_id": "synthetic_qingdao_marine_2023_2024",
+      "title": "合成样例｜青岛近海 2023–2024 逐日海洋气象",
+      "kind": "synthetic-marine",
+      "format": "csv",
+      "coverage": {
+        "timezone": "Asia/Shanghai",
+        "start": "2023-01-01",
+        "end": "2024-12-31",
+        "interval": "1d"
+      },
+      "notes": "合成的非真实观测海表温度、气温、风速、浪高、涌浪周期、盐度、溶解氧与叶绿素；含一次浪高增水事件，适合测试多变量时序和海洋工程字段。",
+      "variables": [
+        "sea_surface_temperature",
+        "air_temperature",
+        "wind_speed_10m",
+        "wave_height_m",
+        "swell_period_s",
+        "surface_pressure",
+        "salinity_psu",
+        "dissolved_oxygen_mg_l",
+        "chlorophyll_mg_m3"
+      ],
+      "path": "data/public/synthetic-demo/qingdao_2023_2024_marine_daily.csv",
+      "bytes": 42099,
+      "sha256": "44279A6DA4E019E47428F9AE67E3C9868EF62550D3184A04704937083F76F264",
+      "source_url": "",
+      "provider": "气象数智协作系统 · 离线合成样例",
+      "license_note": "本项目原创合成数据（CC0-1.0，仅供功能测试）",
+      "synthetic": true
+    },
+    {
+      "dataset_id": "synthetic_quality_lab_2025",
+      "title": "合成样例｜质量规则压力测试（故意含脏数据，非真实观测）",
+      "kind": "synthetic-quality-lab",
+      "format": "csv",
+      "coverage": {
+        "timezone": "Asia/Shanghai",
+        "start": "2025-01-01",
+        "end": "2025-04-30",
+        "interval": "1d"
+      },
+      "notes": "人工设置的故障清单：PM2.5 缺失 25%（高）、相对湿度缺失约 8%（中）、5 个超出物理范围的气温、3 个负降水、2 条 tmax<tmin、2 条重复记录、1 处连续时间断档。仅用于测试质量巡检、问题单与审校，不可用于真实分析结论。",
+      "variables": [
+        "temperature_2m",
+        "tmax_c",
+        "tmin_c",
+        "precipitation",
+        "relative_humidity_2m",
+        "surface_pressure",
+        "pm25_ug_m3"
+      ],
+      "path": "data/public/synthetic-demo/synthetic_quality_lab_2025_daily.csv",
+      "bytes": 6005,
+      "sha256": "95F3A8E616F5E6DB1CEEFC0B36D61AC0963AC481458F20DACEC5AEF9563B8BF9",
+      "source_url": "",
+      "provider": "气象数智协作系统 · 离线合成样例",
+      "license_note": "本项目原创合成数据（CC0-1.0，仅供功能测试）",
+      "synthetic": true
+    },
+    {
+      "dataset_id": "synthetic_sanya_airdaily_2023_2024",
+      "title": "合成样例｜三亚 2023–2024 逐日空气质量与气象",
+      "kind": "synthetic-airquality",
+      "format": "csv",
+      "coverage": {
+        "timezone": "Asia/Shanghai",
+        "start": "2023-01-01",
+        "end": "2024-12-31",
+        "interval": "1d"
+      },
+      "notes": "合成的非真实观测大气污染物、AQI 与协同气象要素；包含一次输送型颗粒物升高过程，可测试异常筛选、相关性分析与报告生成。",
+      "variables": [
+        "pm25_ug_m3",
+        "pm10_ug_m3",
+        "no2_ug_m3",
+        "o3_ug_m3",
+        "co_mg_m3",
+        "so2_ug_m3",
+        "air_quality_index",
+        "temperature_2m",
+        "relative_humidity_2m",
+        "wind_speed_ms"
+      ],
+      "path": "data/public/synthetic-demo/sanya_2023_2024_daily_airquality.csv",
+      "bytes": 43838,
+      "sha256": "A3420427AC3746E657D5216A83F735E4FC69D611AAADFFBFD06905C309B164D7",
+      "source_url": "",
+      "provider": "气象数智协作系统 · 离线合成样例",
+      "license_note": "本项目原创合成数据（CC0-1.0，仅供功能测试）",
+      "synthetic": true
+    },
+    {
+      "dataset_id": "synthetic_xian_hourly_2024_summer_json",
+      "title": "合成样例｜西安 2024 夏季逐小时热浪过程（Open-Meteo JSON 结构）",
+      "kind": "synthetic-timeseries",
+      "format": "json",
+      "coverage": {
+        "timezone": "Asia/Shanghai",
+        "start": "2024-06-01T00:00",
+        "end": "2024-08-31T23:00",
+        "interval": "1h"
+      },
+      "notes": "采用 hourly 结构的本地合成 JSON；7 月中旬含一次持续高温过程，可测试 JSON 接入、阈值诊断、高温过程识别与未来预测；并非真实西安观测。",
+      "variables": [
+        "temperature_2m",
+        "apparent_temperature",
+        "relative_humidity_2m",
+        "dew_point_2m",
+        "precipitation",
+        "surface_pressure",
+        "wind_speed_10m",
+        "shortwave_radiation"
+      ],
+      "path": "data/public/synthetic-demo/xian_2024_summer_hourly_heatwave.json",
+      "bytes": 129144,
+      "sha256": "A0146AC70CCBC8A7492F44319A640C2B524649136831B3D5C59B9D1E7576CA35",
+      "source_url": "",
+      "provider": "气象数智协作系统 · 离线合成样例",
+      "license_note": "本项目原创合成数据（CC0-1.0，仅供功能测试）",
+      "synthetic": true
+    }
+  ]
+}

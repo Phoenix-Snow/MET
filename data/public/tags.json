@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "source": "download",
+  "visibility": "public",
+  "url": "http://127.0.0.1:59879/tags.json",
+  "updated_at": "2026-12-17T18:10:21",
+  "tags": [
+    {
+      "name": "验收下载标签-181008",
+      "group": "验收",
+      "description": "临时下载测试",
+      "source": "download",
+      "visibility": "public"
+    }
+  ]
+}
